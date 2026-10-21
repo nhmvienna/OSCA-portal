@@ -128,6 +128,8 @@
             function linkifyText(text) {
                 const urlRegex = /(\bhttps?:\/\/[^\s<>]+|\bwww\.[^\s<>]+)/gi;
 
+                if(!text) return 'null';
+                
                 return text.replace(urlRegex, function (url) {
                     // Separate trailing punctuation (.,!?;:)
                     const match = url.match(/^(.*?)([.,!?;:|]+)?$/);
@@ -174,8 +176,8 @@
                                     </td>
                                 </tr>
                                 `;
-                     
-                            }
+
+                        }
                     }
                 }
 
@@ -199,14 +201,28 @@
 
 
                 let htmlTemplate =
-                    `<div class="w-full px-4 py-2"> 
-                        <div class="pb-4"> <b data-i18n="occurrence.identifiers"> IDENTIFIKATIONSNUMMERN für </b> <b class="text-p-blue-800">${obs['scientificName']}</b> </div>
-                        
-                    </div>`;
+                    `<div class="w-full py-2"> 
+                        <div class="pb-1"> 
+                            <b class="text-black text-3xl">${obs['scientificName']}</b>
+                        </div>
+                    </div>
+                    `;
 
 
                 let htmlIndetifiers =
-                    `<table class="items-center w-full border shadow-lg rounded bg-p-orange-50 overflow-hidden">
+                    `
+                <div class="w-full grid grid-cols-6 py-2"> 
+                    <div class="col-span-4 py-2"> 
+                        <div class="pb-8 flex flex-col gap-2"> 
+                            <i class="text-xl">Gesammelt am  <b> ${new Date(obs['modified']).toLocaleDateString("de-DE", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} </b> von <b> ${obs['recordedBy']} </b> </i>
+                            <i class="text-xl"> 🏛️ <b> ${obs['institutionCode']}  ${linkifyText(obs['institutionID'])}  </b> </i> 
+                            <i class="text-xl text-p-green-800"> 🌍  ${obs['locality']} </i>
+                            <div class="w-full flex flex-row gap-3 pt-4">
+                                <div id="hideAllNulls" class="px-4 py-2 rounded-full shadow-md text-white bg-gray-800 cursor-pointer" onclick="hideEmptyRows('table')"> Nullwerte ausblenden </div>
+                                <div id="showAllData" class="px-4 py-2 rounded-full shadow-md bg-white cursor-pointer" onclick="showAllRows('table')"> Alle Daten anzeigen </div>
+                            </div>
+                        </div>
+                        <table class="items-center w-full border shadow-lg rounded bg-p-orange-50 overflow-hidden">
                             <thead>
                                 <tr>
                                     <th class="w-1/4 px-3 bg-p-bluegray-50 text-p-bluegray-500 align-middle border-b py-3 text-xs uppercase whitespace-nowrap font-semibold text-left">
@@ -252,6 +268,11 @@
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                        <div class="w-full col-span-2 px-12">
+                            ${obs['associatedMedia'] ? '<img src="' + obs['associatedMedia'] + '" loading="lazy" class="w-full rounded-lg shadow-lg" />' : '<div class="w-full h-full flex flex-col items-center justify-center bg-p-gray-200 rounded-lg shadow-lg"> <p> Keine Medien verfügbar </p> </div>'}
+                        </div>
+                    </div>
                     `
 
                 let htmlMIDS0Template =
@@ -466,7 +487,7 @@
                             </tbody>
                         </table>
                     `
-                
+
                 let htmlMIDS2Template =
                     `<table class="my-4 items-center w-full border shadow-lg rounded bg-p-green-50 overflow-hidden">
                             <thead>
@@ -570,7 +591,7 @@
                                         dwc:associatedMedia
                                     </th>
                                     <td class="break-words border-t-0 px-3 align-middle border-l-0 border-r-0 p-4">
-                                        ${obs['associatedMedia']?linkifyText(obs['associatedMedia'].toString()): 'NULL'}
+                                        ${obs['associatedMedia'] ? linkifyText(obs['associatedMedia'].toString()) : 'NULL'}
                                     </td>
                                 </tr>
 
@@ -873,10 +894,11 @@
                             </tbody>
                         </table>
                     `
-                
+
                 let htmlMIDSTemplate =
                     `<div class="w-full px-4 py-2"> 
-                        <div class="pb-4"> <b data-i18n="occurrence.identifiers"> IDENTIFIKATIONSNUMMERN für </b> <b class="text-p-blue-800">${obs['scientificName']}</b> </div>
+                        ${htmlTemplate}
+
                         ${htmlIndetifiers}
 
                         ${htmlMIDS0Template} 
@@ -1007,7 +1029,36 @@
                 return `${headerRow}\n${valueRow}`;
             }
 
+            function hideEmptyRows(tableSelector) {
+                // Select all table rows inside the target table body or table
+                const rows = document.querySelectorAll(`${tableSelector} tr`);
 
+                rows.forEach(row => {
+                    // Find the data cell (td) within the row
+                    const cell = row.querySelector('td');
+
+                    if (cell) {
+                        // Trim whitespace and check if text content is empty, null, or undefined-like
+                        const value = cell.textContent.trim();
+
+                        if (value === 'NULL' || value === 'null' || value === 'undefined') {
+                            row.classList.add('hidden'); // Hides the row using Tailwind (or use row.style.display = 'none')
+                        } else {
+                            row.classList.remove('hidden'); // Ensures it's visible if data exists
+                        }
+                    }
+                });
+            }
+
+            function showAllRows(tableSelector) {
+                // Select all table rows inside the target table selector
+                const rows = document.querySelectorAll(`${tableSelector} tr`);
+
+                rows.forEach(row => {
+                    // Remove the hidden class to make all rows visible again
+                    row.classList.remove('hidden');
+                });
+            }
 
             $('#darwinCoreObjDownloadBtn').click(() => {
                 console.dir(darwinCoreObj);
@@ -1030,6 +1081,7 @@
             } else {
                 console.log('ID parameter not found.');
             }
+
 
         </script>
 
