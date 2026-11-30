@@ -8,7 +8,7 @@ let searchModule = (function () {
       searchQuery = $('#searchQuery').val(); // Get the search query from the input field
       searchPage = 1; // Reset the search page to the first page
       // $('input:checkbox').prop('checked', true); // Check all search sources
-      
+
       $('.result-count').text(''); // Reset result counters
       filtersModule.clearFilters();
 
@@ -21,7 +21,7 @@ let searchModule = (function () {
         searchQuery = $('#searchQuery').val(); // Get the search query from the input field
         searchPage = 1; // Reset the search page to the first page
         // $('input:checkbox').prop('checked', true); // Check all search sources
-        
+
         $('.result-count').text(''); // Reset result counters
         filtersModule.clearFilters();
 
@@ -30,6 +30,42 @@ let searchModule = (function () {
     });
   }
 
+  function formatGbifQuery(rawQuery, strictPhrase) {
+    const trimmed = (rawQuery || "").trim();
+    if (!trimmed) return "";
+
+    if (!strictPhrase) {
+      return trimmed;
+    }
+
+    // Avoid double-wrapping if the user already entered surrounding quotes
+    const alreadyQuoted = trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length > 1;
+    const isMultiWord = /\s+/.test(trimmed);
+
+    if (alreadyQuoted || !isMultiWord) {
+      return trimmed;
+    }
+
+    // Escape any internal double quotes and wrap as a phrase
+    const escaped = trimmed.replace(/"/g, '\\"');
+    return `"${escaped}"`;
+  }
+
+  function buildGbifSearchUrl(query, strictPhrase, limit, offset) {
+    const params = new URLSearchParams({
+      basisOfRecord: "PRESERVED_SPECIMEN",
+      publishingCountry: "AT",
+      limit: String(limit),
+      offset: String(offset)
+    });
+
+    const formattedQuery = formatGbifQuery(query, strictPhrase);
+    if (formattedQuery) {
+      params.set("q", formattedQuery);
+    }
+
+    return `https://api.gbif.org/v1/occurrence/search?${params.toString()}`;
+  }
 
   /**
      * Performs a search across all sources
@@ -54,9 +90,9 @@ let searchModule = (function () {
 
 
       if ($('#search-source-osca').prop('checked')) { // Perform a search on the OSCA local data module
-    
+
         $("#resultLoadingOSCA").show(); // Show the loading indicator for OSCA
-        
+
         /*
         localDataModule.search(query, 'asc', searchPage - 1, recordsPerPage, '', function (results) {
           resultListModule.mergeResults(results, 3, query); // Merge the results into the result list module
@@ -64,9 +100,9 @@ let searchModule = (function () {
         });
         */
 
-      
+
         const jwtToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhcGlfa2V5XzEiLCJpc3MiOiJkYXRhLm9zY2Euc2NpZW5jZSIsImF1ZCI6ImRhdGEub3NjYS5zY2llbmNlIiwiZXhwIjoxODA4MzgzMDk3LCJpYXQiOjE3NzY4NDcwOTcsInNjb3BlIjoic2VhcmNoOnJlYWQiLCJhcGlfa2V5X2lkIjoxLCJkb21haW4iOiI0Ni4xMDEuMjE0LjI1In0.-1GXC7UUUo9lNZDv5sx6YWRn0lOKnDgktsXG5R6Lh0M';
-        
+
         const cacheQuery = "SELECT * FROM data WHERE LOWER(scientificName) LIKE '%" + query.toLowerCase() + "%'"
         $.ajax({
           url: 'https://data.osca.science/api/search?q=' + encodeURIComponent(cacheQuery),
@@ -87,36 +123,68 @@ let searchModule = (function () {
 
       }
 
+      if ($("#search-source-gbif").prop("checked")) {
+        const strictPhrase = true // $("#search-strict-phrase-gbif").prop("checked");
+        const initialUrl = buildGbifSearchUrl(query, strictPhrase, recordsPerPage, 0);
 
+        let activeRequests = 0;
+        let hadError = false;
 
-      if ($('#search-source-gbif').prop('checked')) { // Perform a search on the GBIF API
-        $("#resultLoadingGBIF").show(); // Show the loading indicator for GBIF
-        const reqGBIF = $.get("https://api.gbif.org/v1/occurrence/search?advanced=1&basis_of_record=PRESERVED_SPECIMEN&publishing_country=AT&offset=0&limit=" + recordsPerPage + "&q=" + encodeURIComponent(query), function (data) {
-          resultListModule.mergeResults(data, 1, 'hm');
-
-          // ask all the data
-          if (data.count > recordsPerPage) {
-            const steps = Math.floor(data.count / recordsPerPage);
-
-            for (let i = 1; i <= steps; i++) {
-              setTimeout(() => { //delay each API call with 0.1 seconds
-                pendingSearchRequests.push($.get("https://api.gbif.org/v1/occurrence/search?advanced=1&basis_of_record=PRESERVED_SPECIMEN&publishing_country=AT&limit=" + recordsPerPage + "&offset=" + i * recordsPerPage + "&q=" + encodeURIComponent(query), function (data) {
-                  resultListModule.pushResults(data, 1, 'hm');
-                  if (i == steps) $("#resultLoadingGBIF").hide();
-                }));
-              }, i * 300);
+        function finishOneRequest(failed) {
+          if (failed) hadError = true;
+          activeRequests = Math.max(0, activeRequests - 1);
+          if (activeRequests === 0) {
+            $("#resultLoadingGBIF").hide();
+            if (hadError) {
+              $("#resultCountGBIF").css("color", "red");
             }
-          } else {
-            $("#resultLoadingGBIF").hide(); // Hide the loading indicator for GBIF
           }
-        }).fail(function () {
-          $("#resultLoadingGBIF").hide(); // Hide the loading indicator for GBIF
-          $('#resultCountGBIF').css('color', 'red');
-        });
+        }
+
+        $("#resultLoadingGBIF").show();
+        $("#resultCountGBIF").css("color", "");
+        activeRequests += 1;
+
+        const reqGBIF = $.get(initialUrl, function (data) {
+          resultListModule.mergeResults(data, 1, "hm");
+
+          const totalCount = Number(data.count) || 0;
+          const totalPages = Math.ceil(totalCount / recordsPerPage);
+
+          for (let page = 1; page < totalPages; page++) {
+            const offset = page * recordsPerPage;
+            const pageUrl = buildGbifSearchUrl(query, strictPhrase, recordsPerPage, offset);
+
+            activeRequests += 1;
+            const timerId = setTimeout(() => {
+              const pageReq = $.get(pageUrl, function (pageData) {
+                resultListModule.pushResults(pageData, 1, "hm");
+              })
+                .fail(function () {
+                  hadError = true;
+                })
+                .always(function () {
+                  finishOneRequest(false);
+                });
+
+              pendingSearchRequests.push(pageReq);
+            }, page * 300);
+
+            // Optional: track timerId if your search cancellation logic clears timeouts
+            if (Array.isArray(pendingSearchTimers)) {
+              pendingSearchTimers.push(timerId);
+            }
+          }
+        })
+          .fail(function () {
+            hadError = true;
+          })
+          .always(function () {
+            finishOneRequest(false);
+          });
 
         pendingSearchRequests.push(reqGBIF);
       }
-
 
       if ($('#search-source-geocase').prop('checked')) { // Perform a search on the GeoCASE API
         $("#resultLoadingGeocase").show();
@@ -155,12 +223,12 @@ let searchModule = (function () {
           $("#resultLoadingDissco").hide(); // Hide the loading indicator for DiSSCo
           $('#resultCountDissco').css('color', 'red');
         });
-        
+
         pendingSearchRequests.push(reqDissco);
       }
 
 
-    
+
     }
   }
 
