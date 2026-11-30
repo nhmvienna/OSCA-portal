@@ -66,6 +66,10 @@ function toggleResultCards(searchSource, value) {
     }
 }
 
+function capitalizeFirstLetter(val) {
+    return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+}
+
 // Document ready function to initialize modules and set up event handlers
 $(document).ready(function () {
     // Initialize various modules
@@ -94,7 +98,7 @@ $(document).ready(function () {
     });
 
     $('#searchBOLDButton').on('click', function () {
-        window.open("https://portal.boldsystems.org/result?query=%22" + $('#searchQuery').val() + "%22[tax],Austria[geo]", '_blank');
+        window.open("https://portal.boldsystems.org/result?query=%22" + capitalizeFirstLetter($('#searchQuery').val()) + "%22[tax],Austria[geo]", '_blank');
     });
 
     $('#searchEUROPEANAButton').on('click', function () {
