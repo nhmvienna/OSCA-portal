@@ -214,7 +214,7 @@
                 <div class="w-full grid grid-cols-6 py-2"> 
                     <div class="col-span-4 py-2"> 
                         <div class="pb-8 flex flex-col gap-2"> 
-                            <i class="text-xl">Gesammelt am  <b> ${new Date(obs['modified']).toLocaleDateString("de-DE", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} </b> von <b> ${obs['recordedBy']} </b> </i>
+                            <i class="text-xl">Gesammelt am  <b> ${obs['modified']} </b> ${obs['recordedBy'] ? ' von <b>' + obs['recordedBy'] +'</b> ' : '' } </i>
                             <i class="text-xl"> 🏛️ <b> ${obs['institutionCode']}  ${linkifyText(obs['institutionID'])}  </b> </i> 
                             <i class="text-xl text-p-green-800"> 🌍  ${obs['locality']} </i>
                             <div class="w-full flex flex-row gap-3 pt-4">
@@ -309,7 +309,7 @@
                                         dwc:institutionID
                                     </th>
                                     <td class="break-words border-t-0 px-3 align-middle border-l-0 border-r-0 p-4">
-                                        ${obs['institutionID']}
+                                        ${linkifyText(obs['institutionID'])}
                                     </td>
                                 </tr>
                                 <tr class="hover:bg-white text-left">
@@ -398,7 +398,7 @@
                                         dcterms:license
                                     </th>
                                     <td class="break-words border-t-0 px-3 align-middle border-l-0 border-r-0 p-4">
-                                        ${obs['license']}
+                                        ${linkifyText(obs['license'])}
                                     </td>
                                 </tr>
                                 

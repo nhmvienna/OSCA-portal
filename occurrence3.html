@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:type" content="article" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+
+    <title>Open Scientific Collections Austria (OSCA) - Portal</title>
+    <link rel="shortcut icon" href="https://osca.science/wp-content/uploads/2024/01/cropped-android-chrome-512x512-2-32x32.png">
+
+    <meta name="author" content="" />
+    <meta name="keywords" content="" />
+    <meta name="description" content="" />
+    <meta name="og:title" property="og:title" content="" />
+    <meta name="og:description" property="og:description" content="" />
+    <meta name="og:image" property="og:image" content="" />
+    <meta name="twitter:title" content="" />
+    <meta name="twitter:description" content="" />
+    <meta name="twitter:image" content="" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="css/tailwind.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Custom Colors -->
+    <link rel="stylesheet" href="css/colors/gradients.css" />
+    <link rel="stylesheet" href="css/colors/backgrounds.css" />
+    <link rel="stylesheet" href="css/colors/text.css" />
+    <link rel="stylesheet" href="css/colors/border.css" />
+    <link rel="stylesheet" href="css/colors/overwrites.css" />
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+
+    <style>
+        :root {
+            --osca-earth: #726051;
+            --osca-earth-dark: #594a3e;
+            --osca-sand: #f7f5f2;
+        }
+        body.occurrence {
+            background-color: #f4f3ef;
+            color: #1f2937;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .osca-top-bar {
+            backdrop-filter: blur(8px);
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .osca-term {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .specimen-table tr {
+            transition: background-color 0.15s ease;
+        }
+        .specimen-table tbody tr:not(.group-header):hover {
+            background-color: #faf9f6;
+        }
+        .specimen-table tr.search-hidden,
+        .specimen-table tr.null-hidden {
+            display: none !important;
+        }
+        .null-pill {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            color: #9ca3af;
+            background-color: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.25rem;
+            padding: 0.1rem 0.45rem;
+        }
+    </style>
+</head>
+
+<body class="m-0 p-0 min-h-screen flex flex-col occurrence">
+
+    <!-- Custom Background -->
+    <section id="pazly-page-background" class="fixed inset-0 m-0 p-0 pointer-events-none -z-10">
+        <img class="w-full h-full object-cover object-center opacity-0" loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdj+P///38ACfsD/QVDRcoAAAAASUVORK5CYII=" alt="" />
+    </section>
+
+    <!-- Main Container -->
+    <section id="pazly-template-set" class="w-full flex-grow flex flex-col">
+
+        <!-- Top Brand Header -->
+        <header class="sticky top-0 z-40 w-full osca-top-bar border-b border-gray-200 shadow-sm">
+            <div class="w-full px-4 md:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="https://osca.science/wp-content/uploads/2024/01/OSCA_logo-1.svg" alt="OSCA Logo" class="h-7">
+                    <span class="text-xs md:text-sm font-bold tracking-widest uppercase text-gray-700">PORTAL</span>
+                </div>
+
+                <a href="https://osca.science/" target="_self"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold uppercase tracking-wider transition hover:bg-gray-50"
+                   style="color:#726051; border-color:#d6cfc9;">
+                    <i class="fas fa-home"></i>
+                    <span>zur Startseite</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Sub-navigation & Export Action Bar -->
+        <div class="w-full bg-white border-b border-gray-200">
+            <div class="container mx-auto max-w-7xl px-4 md:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-white text-sm" style="background-color:#726051;">
+                        <i class="fas fa-microscope"></i>
+                    </span>
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Digital Specimen Record</div>
+                        <h1 class="text-base md:text-lg font-bold text-gray-900 tracking-wide" data-i18n="occurrence.header">OCCURRENCE ANGABEN</h1>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="darwinCoreObjDownloadBtn" type="button"
+                            class="inline-flex items-center gap-2 py-2.5 px-5 cursor-pointer rounded-full text-sm font-semibold bg-white border border-gray-300 text-gray-800 shadow-sm hover:bg-gray-50 hover:shadow transition">
+                        <i class="fas fa-file-download" style="color:#726051;"></i>
+                        <span data-i18n="occurrence.downloadOccurrenceBtn">DarwinCore Herunterladen</span>
+                    </button>
+
+                    <a target="_blank" href="https://osca.science/portal/"
+                       class="inline-flex items-center gap-2 py-2.5 px-5 cursor-pointer rounded-full text-sm font-semibold bg-gray-900 text-white shadow-sm hover:bg-black hover:shadow transition">
+                        <i class="fas fa-search text-xs"></i>
+                        <span data-i18n="occurrence.backToPortalBtn">Zurück zur Suche</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Specimen Content Area -->
+        <main class="w-full flex-grow py-6 md:py-10">
+            <div id="output" class="container mx-auto max-w-7xl px-4 md:px-8">
+                <!-- Loading Skeleton -->
+                <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm animate-pulse">
+                    <div class="h-4 w-32 bg-gray-200 rounded mb-4"></div>
+                    <div class="h-8 w-2/3 bg-gray-200 rounded mb-6"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="md:col-span-2 space-y-3">
+                            <div class="h-10 bg-gray-100 rounded"></div>
+                            <div class="h-10 bg-gray-100 rounded"></div>
+                            <div class="h-10 bg-gray-100 rounded"></div>
+                        </div>
+                        <div class="h-48 bg-gray-100 rounded-xl"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="w-full mt-12 border-t border-black/10" style="background: #726051 !important;">
+            <div class="container mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 gap-10 px-6 md:px-8 py-12">
+                <div class="flex flex-col gap-6 items-start">
+                    <img src="https://osca.science/wp-content/uploads/2024/01/OSCA_logo_white.svg" alt="OSCA Logo White" style="max-height:54px;">
+
+                    <div class="space-y-2 text-sm text-white/90 leading-relaxed">
+                        <p>Unterstützt durch das Bundesministerium für Frauen, Wissenschaft und Forschung (2025-2029)</p>
+                        <p>Unterstützt durch das Bundesministerium für Wohnen, Kunst, Kultur, Medien und Sport (2022-2024)</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <img src="https://osca.science/wp-content/uploads/2025/04/BMFWF_Logo_srgb.png" alt="BMFWF Logo" class="bg-white rounded p-1.5 object-contain" style="height:76px; width:auto;">
+                        <img src="https://osca.science/wp-content/uploads/2025/08/BMWKMS_Logo_srgb.png" alt="BMWKMS Logo" class="bg-white rounded p-1.5 object-contain" style="height:76px; width:auto;">
+                    </div>
+
+                    <a href="https://osca.science/datenschutzerklaerung/" target="_blank" rel="noopener noreferrer"
+                       class="text-xs tracking-widest uppercase text-white/90 hover:text-white underline pt-2">
+                        IMPRESSUM & DATENSCHUTZ
+                    </a>
+                </div>
+
+                <div class="flex flex-col gap-5 items-start md:pl-8 md:border-l md:border-white/20">
+                    <span class="text-white font-semibold text-lg uppercase tracking-wide">Möchten Sie Über OSCA mehr Erfahren?</span>
+                    <a href="mailto:osca@nhm.at" class="inline-flex items-center gap-2 text-white underline hover:text-white/80 text-base">
+                        <i class="fas fa-envelope text-sm"></i>
+                        <span>osca@nhm.at</span>
+                    </a>
+                    <p class="text-white/90 text-sm leading-relaxed">
+                        OSCA Konsortium <br>
+                        Naturhistorisches Museum Wien <br>
+                        Burgring 7, 1010 Wien, Austria
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- Scripts -->
+    <section id="pazly-scripts-set" class="m-0 p-0 w-0 h-0">
+
+        <script src="js/libs/jquery.min.js"></script>
+        <script src="js/libs/i18next.min.js"></script>
+        <script src="js/libs/jquery-i18next.min.js"></script>
+        <script src="js/translations.js"></script>
+
+        <script>
+            let darwinCoreObj;
+
+            // German titles for Darwin Core / OSCA / metadata keys
+            const GERMAN_KEY_TITLES = {
+                'osca:uniqueID': 'Eindeutige OSCA-ID',
+                'osca:PID': 'OSCA Persistente ID (PID)',
+                'osca:PID Version': 'OSCA PID-Version',
+                'osca:DatasetID': 'OSCA Datensatz-ID',
+                'dwc:institutionCode': 'Institutionskürzel',
+                'dwc:institutionID': 'Institutions-ID',
+                'dwc:ownerInstitutionCode': 'Eigentümer-Institutionskürzel',
+                'dwc:catalogNumber': 'Katalognummer',
+                'dwc:occurrenceID': 'Vorkommens-ID (Occurrence ID)',
+                'dwc:materialEntityID': 'Materialobjekt-ID',
+                'dwc:otherCatalogNumbers': 'Weitere Katalognummern',
+                'dwc:materialSampleID': 'Materialproben-ID',
+                'dcterms:license': 'Lizenz',
+                'dcterms:modified': 'Zuletzt geändert',
+                'dwc:scientificName': 'Wissenschaftlicher Name',
+                'dwc:vernacularName': 'Trivialname / Gebräuchlicher Name',
+                'dwc:verbatimIdentification': 'Wörtliche Bestimmung',
+                'dwc:organismName': 'Organismusname',
+                'dwc:materialEntityType': 'Materialobjekttyp',
+                'dwc:preparations': 'Präparation / Konservierung',
+                'dwc:recordedBy': 'Sammler / Beobachter',
+                'dwc:recordNumber': 'Sammlernummer',
+                'dwc:fieldNumber': 'Feldnummer',
+                'dwc:eventDate': 'Sammeldatum',
+                'dwc:verbatimEventDate': 'Wörtliches Sammeldatum',
+                'dwc:year': 'Sammeljahr',
+                'dwc:associatedMedia': 'Zugehörige Medien',
+                'dwc:continent': 'Kontinent',
+                'dwc:country': 'Land',
+                'dwc:countryCode': 'Ländercode',
+                'dwc:county': 'Bezirk / Landkreis',
+                'dwc:higherGeography': 'Übergeordnete Geografie',
+                'dwc:island': 'Insel',
+                'dwc:islandGroup': 'Inselgruppe',
+                'dwc:locality': 'Fundort / Lokalität',
+                'dwc:municipality': 'Gemeinde',
+                'dwc:stateProvince': 'Bundesland / Provinz',
+                'dwc:verbatimCoordinates': 'Wörtliche Koordinaten',
+                'dwc:verbatimLatitude': 'Wörtliche geografische Breite',
+                'dwc:verbatimLongitude': 'Wörtliche geografische Länge',
+                'dwc:verbatimLocality': 'Wörtliche Fundortangabe',
+                'dwc:waterBody': 'Gewässer',
+                'dwc:decimalLatitude': 'Dezimalbreite (Latitude)',
+                'dwc:decimalLongitude': 'Dezimallänge (Longitude)',
+                'dwc:recordedByID': 'Sammler-ID',
+                'dwc:locationID': 'Fundort-ID',
+                'dwc:geodeticDatum': 'Geodätisches Datum',
+                'dwc:coordinateUncertaintyInMeters': 'Koordinatenunsicherheit in Metern',
+                'dwc:coordinatePrecision': 'Koordinatengenauigkeit',
+                'dwc:footprintSRS': 'Raumbezugssystem (SRS)',
+                'dwc:footprintWKT': 'Geometrie (WKT)',
+                'dwc:scientificNameID': 'Wissenschaftlicher-Name-ID',
+                'dwc:identifiedByID': 'Bestimmer-ID'
+            };
+
+            function getGermanTitle(key, fallbackLabel) {
+                if (GERMAN_KEY_TITLES[key]) {
+                    return GERMAN_KEY_TITLES[key];
+                }
+                return fallbackLabel || key;
+            }
+
+            // Utility function to convert camelCase strings to words
+            function camelCaseToWords(input) {
+                return input.replace(/([a-z])([A-Z])/g, '$1 $2').toUpperCase();
+            }
+
+            /**
+             * Converts plain text URLs into clickable links that open in a new tab.
+             * Preserves visible 'null' string when value is falsy.
+             */
+            function linkifyText(text) {
+                const urlRegex = /(\bhttps?:\/\/[^\s<>]+|\bwww\.[^\s<>]+)/gi;
+
+                if (!text) return 'null';
+
+                return text.replace(urlRegex, function (url) {
+                    const match = url.match(/^(.*?)([.,!?;:|]+)?$/);
+                    let coreUrl = match[1];
+                    let trailing = match[2] || "";
+
+                    let href = coreUrl;
+                    if (!/^https?:\/\//i.test(href)) {
+                        href = "http://" + href;
+                    }
+
+                    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline break-all">${coreUrl}</a>${trailing}`;
+                });
+            }
+
+            // Helper to render values while keeping null/undefined explicitly visible
+            function formatCellValue(val, shouldLinkify = false) {
+                if (val === null || val === undefined || val === '') {
+                    return `<span class="null-pill">${String(val)}</span>`;
+                }
+                const strVal = String(val);
+                if (strVal.trim().toLowerCase() === 'null' || strVal.trim().toLowerCase() === 'undefined') {
+                    return `<span class="null-pill">${strVal}</span>`;
+                }
+                return shouldLinkify ? linkifyText(strVal) : strVal;
+            }
+
+            // Helper to render a data row with German title + technical key for searchability
+            function renderDataRow(term, value, shouldLinkify = false, displayLabel = null) {
+                const keyLabel = displayLabel || term;
+                const germanTitle = getGermanTitle(term, keyLabel);
+                const searchIndexText = `${germanTitle} ${keyLabel} ${term}`.toLowerCase();
+
+                return `
+                    <tr data-search-key="${searchIndexText.replace(/"/g, '"')}" class="data-row border-b border-gray-100 last:border-b-0 text-left">
+                        <th class="w-1/3 md:w-1/3 px-5 py-3.5 align-top bg-gray-50/60">
+                            <div class="text-xs font-bold text-gray-800">${germanTitle}</div>
+                            <div class="text-xs font-medium text-gray-500 osca-term mt-0.5">${keyLabel}</div>
+                        </th>
+                        <td class="px-5 py-3.5 align-top text-sm text-gray-900 break-words">
+                            ${formatCellValue(value, shouldLinkify)}
+                        </td>
+                    </tr>
+                `;
+            }
+
+            // Helper to render a MIDS subgroup header row
+            function renderGroupHeaderRow(label, accentClass) {
+                return `
+                    <tr class="group-header ${accentClass} border-y border-gray-200/80 text-left">
+                        <th colspan="2" class="px-5 py-2.5 text-xs font-bold uppercase tracking-wider">
+                            ${label}
+                        </th>
+                    </tr>
+                `;
+            }
+
+            // Function to process and display details for OSCA observations
+            function displayDetailsOSCACache(obs) {
+
+                let allValues = '';
+                if (obs) {
+                    for (const [key, value] of Object.entries(obs)) {
+                        const germanTitle = getGermanTitle(key, key);
+                        const searchIndexText = `${germanTitle} ${key}`.toLowerCase();
+                        const hasGermanMapping = Boolean(GERMAN_KEY_TITLES[key]);
+
+                        if (value && key != 'fullRecord') {
+                            allValues += `
+                                <tr data-search-key="${searchIndexText.replace(/"/g, '"')}" class="data-row border-b border-gray-100 last:border-b-0 text-left">
+                                    <th class="w-1/3 md:w-1/3 px-5 py-3 align-top bg-gray-50/60">
+                                        ${hasGermanMapping ? `<div class="text-xs font-bold text-gray-800">${germanTitle}</div>` : ''}
+                                        <div class="text-xs font-semibold text-gray-600 osca-term whitespace-nowrap ${hasGermanMapping ? 'mt-0.5' : ''}">${key}</div>
+                                    </th>
+                                    <td class="px-5 py-3 align-top text-sm text-gray-900 break-all">
+                                        ${linkifyText(value.toString())}
+                                    </td>
+                                </tr>
+                            `;
+                        } else {
+                            allValues += `
+                                <tr data-search-key="${searchIndexText.replace(/"/g, '"')}" class="data-row border-b border-gray-100 last:border-b-0 text-left">
+                                    <th class="w-1/3 md:w-1/3 px-5 py-3 align-top bg-gray-50/60">
+                                        ${hasGermanMapping ? `<div class="text-xs font-bold text-gray-800">${germanTitle}</div>` : ''}
+                                        <div class="text-xs font-semibold text-gray-600 osca-term whitespace-nowrap ${hasGermanMapping ? 'mt-0.5' : ''}">${key}</div>
+                                    </th>
+                                    <td class="px-5 py-3 align-top text-xs text-gray-500 break-all">
+                                        <span class="null-pill">NULL</span>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    }
+                }
+
+                // Specimen Hero Header + Identifiers + Associated Media
+                let htmlHeaderAndIdentifiers = `
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                        <!-- Top Specimen Banner -->
+                        <div class="p-6 md:p-8 border-b border-gray-200 bg-gradient-to-r from-white via-white to-stone-50">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                                    ${obs['institutionCode'] || 'null'}
+                                </span>
+                                ${obs['catalogNumber'] ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-mono bg-yellow-50 text-yellow-800 border border-yellow-200">${obs['catalogNumber']}</span>` : ''}
+                            </div>
+
+                            <h2 class="text-2xl md:text-4xl font-bold text-gray-900 italic tracking-tight mb-4">
+                                ${obs['scientificName']}
+                            </h2>
+
+                            <!-- Key Collection Summary Metadata -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-gray-700">
+                                <div class="flex items-start gap-2.5 bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                    <i class="far fa-calendar-alt mt-1 text-stone-500"></i>
+                                    <div>
+                                        <span class="block text-xs uppercase tracking-wider text-gray-400 font-semibold">Gesammelt / Modifiziert</span>
+                                        <span>Gesammelt am <b>${obs['modified']}</b> ${obs['recordedBy'] ? 'von <b>' + obs['recordedBy'] + '</b>' : ''}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-2.5 bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                    <i class="fas fa-university mt-1 text-stone-500"></i>
+                                    <div class="min-w-0">
+                                        <span class="block text-xs uppercase tracking-wider text-gray-400 font-semibold">Institution</span>
+                                        <span class="break-words">🏛️ <b>${obs['institutionCode']}</b> ${linkifyText(obs['institutionID'])}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-2.5 bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                    <i class="fas fa-map-marker-alt mt-1 text-green-700"></i>
+                                    <div class="min-w-0">
+                                        <span class="block text-xs uppercase tracking-wider text-gray-400 font-semibold">Fundort</span>
+                                        <span class="text-green-900 font-medium break-words">🌍 ${obs['locality']}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Null Toggles & Section Quick-Jump -->
+                            <div class="mt-6 pt-5 border-t border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <button id="hideAllNulls" type="button" onclick="hideEmptyRows('table')"
+                                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shadow-sm text-white bg-gray-800 hover:bg-gray-900 cursor-pointer transition">
+                                        <i class="fas fa-eye-slash"></i>
+                                        <span>Nullwerte ausblenden</span>
+                                    </button>
+                                    <button id="showAllData" type="button" onclick="showAllRows('table')"
+                                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shadow-sm bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 cursor-pointer transition">
+                                        <i class="fas fa-eye"></i>
+                                        <span>Alle Daten anzeigen</span>
+                                    </button>
+                                </div>
+
+                                <nav aria-label="Section Jump" class="flex flex-wrap items-center gap-1.5 text-xs">
+                                    <span class="text-gray-400 font-medium mr-1">Bereiche:</span>
+                                    <a href="#sec-mids0" class="px-2.5 py-1 rounded-md bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 font-semibold">MIDS 0</a>
+                                    <a href="#sec-mids1" class="px-2.5 py-1 rounded-md bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-semibold">MIDS 1</a>
+                                    <a href="#sec-mids2" class="px-2.5 py-1 rounded-md bg-green-50 text-green-800 border border-green-200 hover:bg-green-100 font-semibold">MIDS 2</a>
+                                    <a href="#sec-mids3" class="px-2.5 py-1 rounded-md bg-yellow-50 text-yellow-800 border border-yellow-200 hover:bg-yellow-100 font-semibold">MIDS 3</a>
+                                    <a href="#sec-raw" class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 font-semibold">Original Record</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <!-- Core Identifiers & Specimen Media Grid -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12">
+                            <div class="lg:col-span-8 border-b lg:border-b-0 lg:border-r border-gray-200">
+                                <div class="px-5 py-3 bg-yellow-50/70 border-b border-gray-200 flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-yellow-900">
+                                        <i class="fas fa-fingerprint mr-1.5"></i>OSCA Persistent Identifiers
+                                    </span>
+                                    <span class="text-xs text-yellow-800/70 font-mono">Observation Key / Value</span>
+                                </div>
+                                <table class="specimen-table w-full border-collapse">
+                                    <thead class="sr-only">
+                                        <tr>
+                                            <th>Observation Key</th>
+                                            <th>Observation Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${renderDataRow('osca:uniqueID', obs['id'], false, camelCaseToWords('osca:uniqueID'))}
+                                        ${renderDataRow('osca:PID', obs['oscaPid'], false, camelCaseToWords('osca:PID'))}
+                                        ${renderDataRow('osca:PID Version', obs['oscaPidVersion'], false, camelCaseToWords('osca:PID Version'))}
+                                        ${renderDataRow('osca:DatasetID', obs['datasetId'], false, camelCaseToWords('osca:DatasetID'))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Media Preview Panel -->
+                            <div class="lg:col-span-4 p-6 bg-stone-50/70 flex flex-col items-center justify-center">
+                                ${obs['associatedMedia']
+                                    ? `<div class="w-full">
+                                           <a href="${obs['associatedMedia']}" target="_blank" rel="noopener noreferrer" class="block group relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                                               <img src="${obs['associatedMedia']}" loading="lazy" alt="${obs['scientificName'] || 'Specimen Media'}" class="w-full max-h-80 object-contain mx-auto transition duration-300 group-hover:scale-105" />
+                                               <div class="px-3 py-2 bg-white border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
+                                                   <span><i class="fas fa-image mr-1 text-stone-500"></i> Associated Media</span>
+                                                   <span class="text-blue-700 group-hover:underline">Original öffnen <i class="fas fa-external-link-alt ml-1"></i></span>
+                                               </div>
+                                           </a>
+                                       </div>`
+                                    : `<div class="w-full h-56 flex flex-col items-center justify-center bg-white border-2 border-dashed border-gray-200 rounded-xl text-gray-400 p-6 text-center">
+                                           <i class="far fa-image text-3xl mb-2 text-gray-300"></i>
+                                           <p class="text-sm font-medium text-gray-500">Keine Medien verfügbar</p>
+                                       </div>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Self-standing Search Widget placed directly below Persistent Identifiers
+                let htmlSearchWidget = `
+                    <div id="keySearchWidget" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 md:p-6 mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                            <label for="keySearchInput" class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                                <i class="fas fa-filter text-stone-600"></i>
+                                <span>Datenfelder filtern (Deutscher Titel oder Darwin Core Key)</span>
+                            </label>
+                            <span class="text-xs text-gray-500">Zeigt nur passende Schlüssel-Wert-Zeilen an</span>
+                        </div>
+
+                        <div class="relative flex items-center">
+                            <span class="absolute left-4 text-gray-400 pointer-events-none">
+                                <i class="fas fa-search text-sm"></i>
+                            </span>
+                            <input id="keySearchInput"
+                                   type="text"
+                                   oninput="filterKeysByQuery(this.value)"
+                                   placeholder="Suchbegriff eingeben, z. B. Fundort, Katalognummer, dwc:locality, dwc:catalogNumber..."
+                                   class="w-full pl-11 pr-24 py-3 text-sm rounded-xl border border-gray-300 bg-gray-50/60 text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-600 focus:border-stone-600 transition" />
+                            <button id="clearKeySearchBtn"
+                                    type="button"
+                                    onclick="clearKeySearch()"
+                                    style="display:none;"
+                                    class="absolute right-3 px-3 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-xs font-semibold text-gray-800 cursor-pointer transition">
+                                Zurücksetzen
+                            </button>
+                        </div>
+
+                        <div id="searchStatusBar" style="display:none;" class="mt-3 text-xs text-stone-800 bg-stone-100 border border-stone-200 rounded-lg px-3.5 py-2 flex items-center justify-between">
+                            <span id="searchMatchCount" class="font-medium"></span>
+                            <button type="button" onclick="clearKeySearch()" class="underline font-semibold hover:text-black cursor-pointer">Alle Zeilen wieder anzeigen</button>
+                        </div>
+                    </div>
+                `;
+
+                // MIDS 0 Card
+                let htmlMIDS0Template = `
+                    <section id="sec-mids0" class="data-section bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                        <div class="px-5 py-3.5 bg-pink-50 border-b border-pink-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-pink-600 text-white">MIDS 0</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-pink-950">MIDS 0 relevant</h3>
+                            </div>
+                            <span class="text-xs text-pink-800/70 hidden sm:inline">Basic Digital Catalog Element</span>
+                        </div>
+                        <table class="specimen-table w-full border-collapse">
+                            <tbody>
+                                ${renderGroupHeaderRow('Organization', 'bg-pink-100/70 text-pink-950')}
+                                ${renderDataRow('dwc:institutionCode', obs['institutionCode'])}
+                                ${renderDataRow('dwc:institutionID', obs['institutionID'], true)}
+                                ${renderDataRow('dwc:ownerInstitutionCode', obs['ownerInstitutionCode'])}
+
+                                ${renderGroupHeaderRow('Physical Specimen ID', 'bg-pink-100/70 text-pink-950')}
+                                ${renderDataRow('dwc:catalogNumber', obs['catalogNumber'])}
+                                ${renderDataRow('dwc:occurrenceID', obs['occurrenceId'])}
+                                ${renderDataRow('dwc:materialEntityID', obs['materialEntityID'])}
+                                ${renderDataRow('dwc:otherCatalogNumbers', obs['otherCatalogNumbers'])}
+                                ${renderDataRow('dwc:materialSampleID', obs['materialSampleID'])}
+                            </tbody>
+                        </table>
+                    </section>
+                `;
+
+                // MIDS 1 Card
+                let htmlMIDS1Template = `
+                    <section id="sec-mids1" class="data-section bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                        <div class="px-5 py-3.5 bg-purple-50 border-b border-purple-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-600 text-white">MIDS 1</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-purple-950">MIDS 1 relevant</h3>
+                            </div>
+                            <span class="text-xs text-purple-800/70 hidden sm:inline">Basic Specimen Information</span>
+                        </div>
+                        <table class="specimen-table w-full border-collapse">
+                            <tbody>
+                                ${renderGroupHeaderRow('License', 'bg-purple-100/70 text-purple-950')}
+                                ${renderDataRow('dcterms:license', obs['license'], true)}
+
+                                ${renderGroupHeaderRow('Modified', 'bg-purple-100/70 text-purple-950')}
+                                ${renderDataRow('dcterms:modified', obs['modified'])}
+
+                                ${renderGroupHeaderRow('Name', 'bg-purple-100/70 text-purple-950')}
+                                ${renderDataRow('dwc:scientificName', obs['scientificName'])}
+                                ${renderDataRow('dwc:vernacularName', obs['vernacularName'])}
+                                ${renderDataRow('dwc:verbatimIdentification', obs['verbatimIdentification'])}
+                                ${renderDataRow('dwc:organismName', obs['organismName'])}
+
+                                ${renderGroupHeaderRow('ObjectType', 'bg-purple-100/70 text-purple-950')}
+                                ${renderDataRow('dwc:materialEntityType', obs['materialEntityType'])}
+                                ${renderDataRow('dwc:preparations', obs['preparations'])}
+                            </tbody>
+                        </table>
+                    </section>
+                `;
+
+                // MIDS 2 Card
+                let htmlMIDS2Template = `
+                    <section id="sec-mids2" class="data-section bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                        <div class="px-5 py-3.5 bg-green-50 border-b border-green-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-600 text-white">MIDS 2</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-green-900">MIDS 2 relevant</h3>
+                            </div>
+                            <span class="text-xs text-green-800/70 hidden sm:inline">Extended Specimen & Locality Details</span>
+                        </div>
+                        <table class="specimen-table w-full border-collapse">
+                            <tbody>
+                                ${renderGroupHeaderRow('Collecting Agent', 'bg-green-100/70 text-green-950')}
+                                ${renderDataRow('dwc:recordedBy', obs['recordedBy'])}
+
+                                ${renderGroupHeaderRow('Collecting Number', 'bg-green-100/70 text-green-950')}
+                                ${renderDataRow('dwc:recordNumber', obs['recordNumber'])}
+                                ${renderDataRow('dwc:fieldNumber', obs['fieldNumber'])}
+
+                                ${renderGroupHeaderRow('Date Collected', 'bg-green-100/70 text-green-950')}
+                                ${renderDataRow('dwc:eventDate', obs['eventDate'])}
+                                ${renderDataRow('dwc:verbatimEventDate', obs['verbatimEventDate'])}
+                                ${renderDataRow('dwc:year', obs['year'])}
+
+                                ${renderGroupHeaderRow('Media', 'bg-green-100/70 text-green-950')}
+                                <tr data-search-key="${(getGermanTitle('dwc:associatedMedia') + ' dwc:associatedMedia').toLowerCase()}" class="data-row border-b border-gray-100 text-left">
+                                    <th class="w-1/3 md:w-1/3 px-5 py-3.5 align-top bg-gray-50/60">
+                                        <div class="text-xs font-bold text-gray-800">${getGermanTitle('dwc:associatedMedia')}</div>
+                                        <div class="text-xs font-medium text-gray-500 osca-term mt-0.5">dwc:associatedMedia</div>
+                                    </th>
+                                    <td class="px-5 py-3.5 align-top text-sm text-gray-900 break-words">
+                                        ${obs['associatedMedia'] ? linkifyText(obs['associatedMedia'].toString()) : '<span class="null-pill">NULL</span>'}
+                                    </td>
+                                </tr>
+
+                                ${renderGroupHeaderRow('Qualitative Location', 'bg-green-100/70 text-green-950')}
+                                ${renderDataRow('dwc:continent', obs['continent'])}
+                                ${renderDataRow('dwc:country', obs['country'])}
+                                ${renderDataRow('dwc:countryCode', obs['countryCode'])}
+                                ${renderDataRow('dwc:county', obs['county'])}
+                                ${renderDataRow('dwc:higherGeography', obs['higherGeography'])}
+                                ${renderDataRow('dwc:island', obs['island'])}
+                                ${renderDataRow('dwc:islandGroup', obs['islandGroup'])}
+                                ${renderDataRow('dwc:locality', obs['locality'])}
+                                ${renderDataRow('dwc:municipality', obs['municipality'])}
+                                ${renderDataRow('dwc:stateProvince', obs['stateProvince'])}
+                                ${renderDataRow('dwc:verbatimCoordinates', obs['verbatimCoordinates'])}
+                                ${renderDataRow('dwc:verbatimLatitude', obs['verbatimLatitude'])}
+                                ${renderDataRow('dwc:verbatimLongitude', obs['verbatimLongitude'])}
+                                ${renderDataRow('dwc:verbatimLocality', obs['verbatimLocality'])}
+                                ${renderDataRow('dwc:waterBody', obs['waterBody'])}
+
+                                ${renderGroupHeaderRow('Quantitative Location', 'bg-green-100/70 text-green-950')}
+                                ${renderDataRow('dwc:decimalLatitude', obs['decimalLatitude'])}
+                                ${renderDataRow('dwc:decimalLongitude', obs['decimalLongitude'])}
+                            </tbody>
+                        </table>
+                    </section>
+                `;
+
+                // MIDS 3 Card
+                let htmlMIDS3Template = `
+                    <section id="sec-mids3" class="data-section bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+                        <div class="px-5 py-3.5 bg-yellow-50 border-b border-yellow-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-yellow-600 text-white">MIDS 3</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-yellow-950">MIDS 3 relevant</h3>
+                            </div>
+                            <span class="text-xs text-yellow-800/70 hidden sm:inline">Linked Identifiers & Georeference Precision</span>
+                        </div>
+                        <table class="specimen-table w-full border-collapse">
+                            <tbody>
+                                ${renderGroupHeaderRow('Collecting Agent ID', 'bg-yellow-100/70 text-yellow-950')}
+                                ${renderDataRow('dwc:recordedByID', obs['recordedByID'])}
+
+                                ${renderGroupHeaderRow('Geographical Locality ID', 'bg-yellow-100/70 text-yellow-950')}
+                                ${renderDataRow('dwc:locationID', obs['locationID'])}
+                                ${renderDataRow('dwc:geodeticDatum', obs['geodeticDatum'])}
+                                ${renderDataRow('dwc:coordinateUncertaintyInMeters', obs['coordinateUncertaintyInMeters'])}
+                                ${renderDataRow('dwc:coordinatePrecision', obs['coordinatePrecision'])}
+                                ${renderDataRow('dwc:footprintSRS', obs['footprintSRS'])}
+                                ${renderDataRow('dwc:footprintWKT', obs['footprintWKT'])}
+
+                                ${renderGroupHeaderRow('Identified As ID', 'bg-yellow-100/70 text-yellow-950')}
+                                ${renderDataRow('dwc:scientificNameID', obs['scientificNameID'])}
+
+                                ${renderGroupHeaderRow('Identified By ID', 'bg-yellow-100/70 text-yellow-950')}
+                                ${renderDataRow('dwc:identifiedByID', obs['identifiedByID'])}
+
+                                ${renderGroupHeaderRow('Organization ID', 'bg-yellow-100/70 text-yellow-950')}
+                                ${renderDataRow('dwc:institutionID', obs['institutionID'])}
+                            </tbody>
+                        </table>
+                    </section>
+                `;
+
+                // Original Digital Record Card
+                let htmlKeysTemplate = `
+                    <section id="sec-raw" class="data-section bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3.5 bg-slate-100 border-b border-gray-200 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-700 text-white font-mono">RAW</span>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">Original Digital Record</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">Complete API Key-Value Payload</span>
+                        </div>
+                        <table class="specimen-table w-full border-collapse">
+                            <thead class="sr-only">
+                                <tr>
+                                    <th>Original Digital Record</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allValues}
+                            </tbody>
+                        </table>
+                    </section>
+                `;
+
+                return `
+                    <div class="w-full">
+                        ${htmlHeaderAndIdentifiers}
+                        ${htmlSearchWidget}
+                        ${htmlMIDS0Template}
+                        ${htmlMIDS1Template}
+                        ${htmlMIDS2Template}
+                        ${htmlMIDS3Template}
+                        ${htmlKeysTemplate}
+                    </div>
+                `;
+            }
+
+            // Filter rows so ONLY matching key-value rows remain visible
+            function filterKeysByQuery(query) {
+                const normalized = (query || '').trim().toLowerCase();
+                const clearBtn = document.getElementById('clearKeySearchBtn');
+                const statusBar = document.getElementById('searchStatusBar');
+                const matchCountEl = document.getElementById('searchMatchCount');
+
+                if (clearBtn) {
+                    clearBtn.style.display = normalized ? 'inline-block' : 'none';
+                }
+
+                const sections = document.querySelectorAll('section.data-section');
+                let totalVisibleMatched = 0;
+
+                sections.forEach(section => {
+                    const rows = section.querySelectorAll('tbody tr.data-row');
+                    let sectionHasVisibleRow = false;
+
+                    rows.forEach(row => {
+                        const searchKey = (row.getAttribute('data-search-key') || row.querySelector('th')?.textContent || '').toLowerCase();
+                        const matches = !normalized || searchKey.includes(normalized);
+
+                        if (matches) {
+                            row.classList.remove('search-hidden');
+                            if (!row.classList.contains('null-hidden')) {
+                                sectionHasVisibleRow = true;
+                                totalVisibleMatched++;
+                            }
+                        } else {
+                            row.classList.add('search-hidden');
+                        }
+                    });
+
+                    // Hide subgroup header rows when no matching visible rows exist beneath them
+                    const groupHeaders = section.querySelectorAll('tbody tr.group-header');
+                    groupHeaders.forEach(gh => {
+                        let next = gh.nextElementSibling;
+                        let hasVisibleInGroup = false;
+                        while (next && !next.classList.contains('group-header')) {
+                            if (!next.classList.contains('search-hidden') && !next.classList.contains('null-hidden')) {
+                                hasVisibleInGroup = true;
+                                break;
+                            }
+                            next = next.nextElementSibling;
+                        }
+                        gh.style.display = hasVisibleInGroup ? '' : 'none';
+                    });
+
+                    // Hide the entire MIDS / RAW section card if it contains zero matching rows
+                    section.style.display = (!normalized || sectionHasVisibleRow) ? '' : 'none';
+                });
+
+                if (statusBar && matchCountEl) {
+                    if (normalized) {
+                        statusBar.style.display = 'flex';
+                        matchCountEl.textContent = totalVisibleMatched === 0
+                            ? `Keine passenden Felder für „${query.trim()}“ gefunden.`
+                            : `${totalVisibleMatched} passende Felder für „${query.trim()}“ angezeigt.`;
+                    } else {
+                        statusBar.style.display = 'none';
+                        matchCountEl.textContent = '';
+                    }
+                }
+            }
+
+            function clearKeySearch() {
+                const input = document.getElementById('keySearchInput');
+                if (input) {
+                    input.value = '';
+                }
+                filterKeysByQuery('');
+            }
+
+            // Get the ID parameter from the URL
+            function getIdParameter() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('id');
+            }
+
+            // Get the CACHE ID parameter from the URL
+            function getCacheIdParameter() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('cacheid');
+            }
+
+            // Parse TSV text into an array of objects (assuming header row)
+            function parseTSV(tsvText) {
+                const lines = tsvText.trim().split('\n');
+                const headers = lines[1].split('\t');
+                return lines.slice(2).map(line => {
+                    const values = line.split('\t');
+                    const record = {};
+                    headers.forEach((header, i) => {
+                        record[header] = values[i];
+                    });
+                    return record;
+                });
+            }
+
+            // Load TSV file and find record
+            async function loadAndFindRecord(tsvUrl) {
+                const id = getIdParameter();
+                const cacheid = getCacheIdParameter();
+
+                if (!id) {
+                    if (!cacheid) {
+                        document.getElementById('output').innerHTML = `
+                            <div class="bg-white rounded-2xl border border-yellow-200 p-8 text-center shadow-sm">
+                                <i class="fas fa-info-circle text-2xl text-yellow-600 mb-2"></i>
+                                <p class="text-gray-800 font-medium">No ID parameter found in URL.</p>
+                            </div>`;
+                        return;
+                    }
+                }
+
+                if (id) {
+                    try {
+                        const response = await fetch(tsvUrl);
+                        const tsvText = await response.text();
+                        const records = parseTSV(tsvText);
+
+                        // Find record with matching id
+                        const record = records.find(r => r['osca:uniqueID'] === id);
+
+                        if (record) {
+                            document.getElementById('output').innerHTML = displayDetailsOSCA(record);
+                            $('.occurrence').localize();
+                        } else {
+                            document.getElementById('output').innerText = 'No record found for ID: ' + id;
+                        }
+                    } catch (err) {
+                        console.error('Error loading TSV:', err);
+                        document.getElementById('output').innerText = 'Error loading TSV file.';
+                    }
+                }
+
+                if (cacheid) {
+                    const jwtToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhcGlfa2V5XzEiLCJpc3MiOiJkYXRhLm9zY2Euc2NpZW5jZSIsImF1ZCI6ImRhdGEub3NjYS5zY2llbmNlIiwiZXhwIjoxODA4ODE5MTgxLCJpYXQiOjE3NzcyODMxODEsInNjb3BlIjoic2VhcmNoOnJlYWQiLCJ0eXBlIjoiYXBpX2tleSIsImFwaV9rZXlfaWQiOjEsImRvbWFpbiI6IjQ2LjEwMS4yMTQuMjUiLCJyYXRlX2xpbWl0X3Blcl9ob3VyIjoxMDAwfQ.2ICubK90YTzgIOfLTLQ5qkxgLYaQKNkXHwItpd7S_t4';
+
+                    const cacheQuery = "SELECT * FROM data WHERE id = " + cacheid;
+                    $.ajax({
+                        url: 'https://data.osca.science/api/search?q=' + encodeURIComponent(cacheQuery),
+                        method: 'GET',
+                        headers: {
+                            'Authorization': 'Bearer ' + jwtToken
+                        },
+                        success: function (response) {
+                            console.log('Success:', response);
+
+                            if (response && response.data && response.data.length > 0) {
+                                darwinCoreObj = response.data[0];
+                                document.getElementById('output').innerHTML = displayDetailsOSCACache(darwinCoreObj);
+                                $('.occurrence').localize();
+                            } else {
+                                document.getElementById('output').innerHTML = `
+                                    <div class="bg-white rounded-2xl border border-gray-200 p-8 text-center shadow-sm">
+                                        <p class="text-gray-800 font-medium">No record found for ID: ${cacheid || id}</p>
+                                    </div>`;
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error:', error);
+                            document.getElementById('output').innerHTML = `
+                                <div class="bg-white rounded-2xl border border-red-200 p-8 text-center shadow-sm">
+                                    <p class="text-red-700 font-medium">Error loading record from API.</p>
+                                </div>`;
+                        }
+                    });
+                }
+            }
+
+            // Call function with your .tsv file URL
+            loadAndFindRecord('./data/osca-data.tsv?v=7');
+
+            function objectToTSV(obj) {
+                if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+                    throw new Error('Input must be a plain object');
+                }
+
+                const headers = Object.keys(obj);
+                const values = headers.map(key => {
+                    const value = obj[key];
+                    return String(value)
+                        .replace(/\t/g, ' ')
+                        .replace(/\n/g, ' ');
+                });
+
+                const headerRow = headers.join('\t');
+                const valueRow = values.join('\t');
+
+                return `${headerRow}\n${valueRow}`;
+            }
+
+            function hideEmptyRows(tableSelector) {
+                const rows = document.querySelectorAll(`${tableSelector} tr`);
+
+                rows.forEach(row => {
+                    const cell = row.querySelector('td');
+
+                    if (cell) {
+                        const value = cell.textContent.trim();
+
+                        if (value === 'NULL' || value === 'null' || value === 'undefined') {
+                            row.classList.add('hidden', 'null-hidden');
+                        } else {
+                            row.classList.remove('hidden', 'null-hidden');
+                        }
+                    }
+                });
+
+                const currentQuery = document.getElementById('keySearchInput')?.value || '';
+                filterKeysByQuery(currentQuery);
+            }
+
+            function showAllRows(tableSelector) {
+                const rows = document.querySelectorAll(`${tableSelector} tr`);
+
+                rows.forEach(row => {
+                    row.classList.remove('hidden', 'null-hidden');
+                });
+
+                const currentQuery = document.getElementById('keySearchInput')?.value || '';
+                filterKeysByQuery(currentQuery);
+            }
+
+            $('#darwinCoreObjDownloadBtn').click(() => {
+                console.dir(darwinCoreObj);
+
+                const tsv = objectToTSV(darwinCoreObj);
+                const blob = new Blob([tsv], { type: 'text/tab-separated-values' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'osca-' + getCacheIdParameter() + '-occurrence.tsv';
+                a.click();
+
+                URL.revokeObjectURL(url);
+            });
+
+            const id = getIdParameter();
+            if (id) {
+                console.log(`ID parameter is: ${id}`);
+            } else {
+                console.log('ID parameter not found.');
+            }
+        </script>
+
+    </section>
+
+</body>
+
+</html>
