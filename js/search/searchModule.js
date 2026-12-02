@@ -56,7 +56,8 @@ let searchModule = (function () {
       basisOfRecord: "PRESERVED_SPECIMEN",
       publishingCountry: "AT",
       limit: String(limit),
-      offset: String(offset)
+      offset: String(offset),
+      strict: "true"
     });
 
     const formattedQuery = formatGbifQuery(query, strictPhrase);
