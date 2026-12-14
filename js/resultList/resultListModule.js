@@ -38,7 +38,7 @@ let resultListModule = (function () {
                         owner: (res.rightsHolder ? res.rightsHolder + ' ' : '') + (res.institutionCode ? res.institutionCode + ' ' : '') + (res.collectionCode ? res.collectionCode + ' ' : ''),
                         license: res.license,
                         media: res.media,
-                        specimenID: ' <span class="font-semibold">GBIF ID:</span>' + res.gbifID + ' | <span class="font-semibold">Katalog ID:</span>' + (res.catalogNumber ? res.catalogNumber : 'nicht verfügbar'),
+                        specimenID: ' <span class="font-semibold">GBIF ID: </span>' + res.gbifID + ' | <span class="font-semibold">Katalog ID: </span>' + (res.catalogNumber ? res.catalogNumber : 'nicht verfügbar'),
                         originalOject: res
                     }
                 }));
@@ -62,7 +62,7 @@ let resultListModule = (function () {
                         owner: (res.providername ? res.providername : 'Unbekannter Anbieter'),
                         license: res.license,
                         media: res.images,
-                        specimenID: '<span class="font-semibold">GeoCASE ID:</span>' + res.id + ' | <span class="font-semibold">Katalog ID:</span>' + (res.unitid ? res.unitid : "nicht verfügbar"),
+                        specimenID: '<span class="font-semibold">GeoCASE ID: </span>' + res.id + ' | <span class="font-semibold">Katalog ID: </span>' + (res.unitid ? res.unitid : "nicht verfügbar"),
                         originalOject: res
                     }
                 }));
@@ -85,7 +85,7 @@ let resultListModule = (function () {
                         owner: (res.organization ? res.organization : 'Unbekannter Anbieter'),
                         license: res.license,
                         media: res.media,
-                        specimenID: '<span class="font-semibold">DWC:RECORD NUMBER:</span>' + res.osca_id + ' | <span class="font-semibold">DWC:OCCURRENCE ID:</span>' + res.phisical_specimen_id + (res.collection_number ? ' | <span class="font-semibold">Katalog ID:</span>' + res.collection_number : ''),
+                        specimenID: '<span class="font-semibold">DWC:RECORD NUMBER: </span>' + res.osca_id + ' | <span class="font-semibold">DWC:OCCURRENCE ID: </span>' + res.phisical_specimen_id + (res.collection_number ? ' | <span class="font-semibold">Katalog ID: </span>' + res.collection_number : ''),
                         originalOject: res
                     }
                 }));
@@ -117,7 +117,7 @@ let resultListModule = (function () {
                         owner: (res?.dataProvider ? res.dataProvider[0] : 'Unbekannter Anbieter'),
                         license: (res?.rights ? res.rights[0] : null),
                         media: (res?.edmPreview ? res.edmPreview[0] : null),
-                        specimenID: '<span class="font-semibold">Europeana ID:</span>' + res.id,
+                        specimenID: '<span class="font-semibold">Europeana ID: </span>' + res.id,
                         originalOject: res
                     }
                 }));
@@ -141,7 +141,7 @@ let resultListModule = (function () {
                         owner: (res.attributes['ods:organisationName'] ? res.attributes['ods:organisationName'] : 'Unbekannter Anbieter'),
                         license: res.attributes['dcterms:license'],
                         media: "",
-                        specimenID: '<span class="font-semibold">DiSSCO ID:</span>' + res.attributes['@id'],
+                        specimenID: '<span class="font-semibold">DiSSCO ID: </span>' + res.attributes['@id'],
                         originalOject: res
                     }
                 }));
@@ -152,6 +152,8 @@ let resultListModule = (function () {
                 $("#resultCountDissco").html(resultCountDissco);
 
                 renderResultGrid(currentResults);
+                renderResultList(currentResults);
+                
                 break;
 
             case 7: // results from OSCA CACHE
@@ -167,7 +169,7 @@ let resultListModule = (function () {
                         owner: res.institutionCode ? res.institutionCode : " ",
                         license: res.license? res.license : 'https://creativecommons.org/public-domain/#cc0',
                         media: res.associatedMedia ? res.associatedMedia : "",
-                        specimenID: '<span class="font-semibold">OSCA:PID :</span>' + res.oscaPid + (res.datasetId? ' <br> <span class="font-semibold">OSCA: Dataset ID:</span>' + res.datasetId : '') + ' <br> <span class="font-semibold">DWC:OCCURRENCE ID:</span>' + res.occurrenceId + (res.collectionNumber ? ' <br> <span class="font-semibold">Katalog ID:</span>' + res.collectionNumber : ''),
+                        specimenID: '<span class="font-semibold">OSCA PID : </span>' + res.oscaPid + (res.datasetId? ' <br> <span class="font-semibold">OSCA: Dataset ID: </span>' + res.datasetId : '') + ' <br> <span class="font-semibold">DWC:OCCURRENCE ID: </span>' + res.occurrenceId + (res.collectionNumber ? ' <br> <span class="font-semibold">Katalog ID: </span>' + res.collectionNumber : ''),
                         originalOject: res
                     }
                 }));
@@ -178,6 +180,7 @@ let resultListModule = (function () {
                 $("#resultCountOSCA").html(resultCountOSCA);
 
                 renderResultGrid(currentResults);
+                renderResultList(currentResults);
                 break;
             default: break;
 
@@ -382,6 +385,51 @@ let resultListModule = (function () {
         $('.app').localize();
     }
 
+    function renderResultList(currentResults) {
+        let resultRows = '';
+        currentResults.map((res, i) => {
+
+            if (res?.scientificName) {
+                resultRows += `
+    <tr class="${markSource(res.sourceOfSearch)} ${markMedia(res.media, $('#showOnlyMedia').is(':checked')? 'hm': '')} border-b text-sm hover:bg-white">
+        <td class="text-center w-1/12 pl-3"> 
+            <img src="${getIcon(res.sourceOfSearch)}" class="w-6 h-6 rounded-sm" /> 
+        </td>
+        
+        <td class="py-4 text-[13px] font-semibold w-2/12">
+            ${res.scientificName}
+        </td>
+        <td class="py-4 text-[13px]">
+            ${res.owner}
+        </td>
+        
+        <td class="py-4 text-[13px] w-3/12">
+            ${displayListDates(res, res.sourceOfSearch)}
+        </td>
+        <td class="py-4 text-[13px] w-2/12">
+            <div class="flex flex-col text-center w-full gap-2">
+                ${displayListLinks(res, res.sourceOfSearch)}
+            </div>
+        </td>
+        <td class="p-4 whitespace-nowrap text-2xl">
+            ${displayListMedia(res.media)}
+        </td>
+        <td class="p-4 text-[13px] w-3/12">
+            ${displayIDs(res, res.sourceOfSearch)}
+        </td>
+    </tr>
+        `
+            }
+        });
+
+
+        $("#result-list-rows").html(resultRows);
+
+        $('.app').localize();
+    }
+
+    function appendResultList(moreResults) {}
+
     // Utility functions for displaying media, links, and IDs
     function displayIDs(res, searchSource) {
         return `
@@ -511,6 +559,99 @@ let resultListModule = (function () {
         }
     }
 
+    function displayListLinks(res, searchSource) {
+        switch (searchSource) {
+            case 1: // search on GBIF 
+                if (res.occurrenceOriginalLink && res.occurrenceOriginalLink.startsWith('http')) { //render Original Link only if it's actually a link
+                    return `
+                    <a data-i18n="app.resultCard.dataDetails" href="${res.occurenceSourceLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-green-500 text-white text-xs">Suche-Details Anzeigen</a> 
+                    <a data-i18n="app.resultCard.originalDetail" href="${res.occurrenceOriginalLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-green-700 text-white text-xs">Originalquelle Anzeigen</a> 
+                `
+                }
+                return `
+                    <a data-i18n="app.resultCard.dataDetails" href="${res.occurenceSourceLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-green-500 text-white text-xs">Suche-Details Anzeigen</a> 
+                `
+
+
+            case 2: // search on GeoCase
+                return `
+                <a data-i18n="app.resultCard.dataDetails" href="${res.occurenceSourceLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-blue-400 text-white text-xs">Suche-Details Anzeigen</a> 
+            `
+
+            case 3: // search on OSCA
+                return `
+                <div class="w-full flex flex-row items-center">
+                
+                <a data-i18n="app.resultCard.dataDetails" href="./occurrence.html?id=${res.originalOject.osca_id}"  target="_blank" onclick="event.stopPropagation();"  class="flex flex-grow mx-1 px-2 py-1 rounded-full bg-p-orange-300 text-white text-xs text-center justify-center">Suche-Details Anzeigen <i class="ml-3 fas fa-external-link-alt text-white"></i></a> 
+                ${res.originalOject.original_object['dwc:associatedSequences'] ? '<a href="' + res.originalOject.original_object['dwc:associatedSequences'] + '"  target="_blank" onclick="event.stopPropagation();" class="bg-white text-xs px-2 py-1 shadow border rounded-full text-yellow-600"><i class="fas fa-dna"></i> </a>' : ''}
+                </div>
+            `
+
+            case 5: // search on Europeana
+                return `
+                <a data-i18n="app.resultCard.dataDetails" href="${res.occurenceSourceLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-blue-400 text-white text-xs">Suche-Details Anzeigen</a> 
+            `
+            case 6: // search on Dissco
+                return `
+                <a data-i18n="app.resultCard.dataDetails" href="${res.occurenceSourceLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-blue-400 text-white text-xs">Suche-Details Anzeigen</a> 
+                <a data-i18n="app.resultCard.originalDetail" href="${res.occurrenceOriginalLink}" target="_blank" class="mx-1 px-2 py-1 rounded-full bg-blue-500 text-white text-xs">Originalquelle Anzeigen</a> 
+            `
+            case 7: // search on OSCA CACHE
+                return `
+                
+                <div class="w-full flex flex-row items-center">
+                <a data-i18n="app.resultCard.dataDetails" href="./occurrence3.html?cacheid=${res.originalOject.id}" target="_blank" class="flex flex-grow text-center justify-center mx-1 px-2 py-1 rounded-full bg-pink-400 text-white text-xs">Suche-Details Anzeigen </a>
+                ${res.originalOject.associatedSequences ? '<a href="' + res.originalOject.associatedSequences + '"  target="_blank" onclick="event.stopPropagation();" class="bg-white text-xs px-2 py-1 shadow border rounded-full text-yellow-600"><i class="fas fa-dna"></i> </a>' : ''}
+                </div>
+            `
+            default: break;
+        }
+    }
+
+    function displayListDates(res, searchSource) {
+        switch (searchSource) {
+            case 1: // search on GBIF 
+                return `
+                       `
+            case 2: // search on GeoCase
+                return  `
+                        `
+            case 3: // search on OSCA
+                return  `
+                        `
+            case 5: // search on Europeana
+                return  `
+                        `
+            case 6: // search on Dissco
+            console.log(res.originalOject.attributes['ods:hasEvents'])
+                return `
+                <div class="w-full text-xs flex flex-col items-start">
+                   <span> Fundort ${res.originalOject.attributes['ods:hasEvents'][0]['ods:hasLocation'] ['dwc:locality'] ? '<b>' + res.originalOject.attributes['ods:hasEvents'][0]['ods:hasLocation'] ['dwc:locality']  + '</b>' : 'unbekanntes Fundort'}</span>
+                    <div class="p-1"></div>
+                    <span class="uppercase tracking-wider text-gray-500 font-semibold pb-1"><i class="far fa-calendar-alt mt-1 text-stone-500"></i> 
+                    Gesammelt ${res.originalOject.attributes['ods:hasEvents'][0]['dwc:eventDate'] ? '<b>' + res.originalOject.attributes['ods:hasEvents'][0]['dwc:eventDate'] + '</b>' : 'unbekanntes Datum'}</span>
+                    <div class="p-1"></div>
+                    <span class="uppercase tracking-wider text-gray-500 font-semibold pb-1"><i class="far fa-calendar-alt mt-1 text-stone-500"></i> 
+                    Modifiziert ${res.originalOject.attributes['dcterms:modified'] ? ' <b>' + res.originalOject.attributes['dcterms:modified'] + '</b>' : 'unbekanntes Datum'}</span>
+                </div>
+                `
+            case 7: // search on OSCA CACHE
+                return `
+                
+                <div class="w-full text-xs flex flex-col items-start">
+                    <span> Fundort ${res.originalOject['locality'] ? '<b>' + res.originalOject['locality']   + '</b>' : 'unbekanntes Fundort'}</span>
+                    <div class="p-1"></div>
+                    <span class="uppercase tracking-wider text-gray-500 font-semibold pb-1"><i class="far fa-calendar-alt mt-1 text-stone-500"></i> Gesammelt</span>
+                    <span> ${res.originalOject['eventDate'] ? '<b>' + res.originalOject['eventDate'] + '</b>' : 'unbekanntes Datum'}</span>
+                    <div class="p-1"></div>
+                    <span class="uppercase tracking-wider text-gray-500 font-semibold pb-1"><i class="far fa-calendar-alt mt-1 text-stone-500"></i> Modifiziert</span>
+                    <span> ${res.originalOject['modified'] ? ' <b>' + res.originalOject['modified'] + '</b>' : 'unbekanntes Datum'}</span>
+                </div>
+            `
+            default: break;
+        }
+    }
+
     function displayMedia(media, searchSource) {
         switch (searchSource) {
             case 1: // search on GBIF 
@@ -536,23 +677,12 @@ let resultListModule = (function () {
     }
 
     function displayListMedia(media) {
-        switch (media[0]?.type) {
-            case 'StillImage': return `
-        <div class="flex flex-col">
-            <img src="${media[0].identifier}" loading="lazy" class="w-32 rounded-sm shadow"/>
-            <div class="flex flex-col items-start">
-                <a href="detailedMedia.html?src=${encodeURIComponent(media[0].identifier)}" target="_blank" onclick="event.stopPropagation();" class="-mt-8 ml-1 bg-white text-xs px-2 py-1 shadow border rounded-sm text-blue-600"><i class="fas fa-external-link-alt"></i></a>
-             </div>
-        </div>
-        `
-            default: return `
-             <div class="flex flex-col">
-                <div class="flex flex-col items-center justify-center text-center border w-full h-24 rounded-sm bg-gray-50">
-                <span data-i18n="app.resultCard.errorImage">Keine Medien <br> verfügbar</span>
-                </div>
-            </div>
-            `
+        if(media) {
+            return `🖼️`
         }
+        
+        return ``
+        
     }
 
     function displayGeoCASeListMedia(media) {

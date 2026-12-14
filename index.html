@@ -108,6 +108,17 @@
                                     <path class="opacity-75" fill="#fff" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </div>
+
+                            <div class="w-full flex whitespace-nowrap items-center justify-end gap-2 px-2">
+                                 <div id="showResultList" class="flex rounded-lg bg-p-green-500 py-2 px-3 text-white shadow">
+                                    <i class="fas fa-th-list"></i>
+                                 </div>
+                                 <div id="showResultGrid" class="flex rounded-lg bg-p-green-500 py-2 px-3 text-white shadow">
+                                    <i class="fas fa-th"></i>
+                                 </div>
+                            </div>
+                           
+
                             <!-- 
                             <div class="flex whitespace-nowrap items-center justify-center">
                                 <div class="flex rounded-lg bg-p-blue-50 py-1 px-3">
@@ -234,9 +245,67 @@
                 <div class="w-full col-span-12 bg-p-truegray-100 h-full border-l" style="min-height: 80vh;">
 
                     <!-- Result Items -->
-                    <div class="relative w-full p-4 mt-12 ">
+                    <div class="relative w-full mt-12">
+                        <div id="result-list" class="w-full mb-6">
+                            <table class="w-full table-auto">
+                                <thead>
+                                    <tr class="bg-gray-50 border shadow-lg">
+                                        <th scope="col" class="group p-4  text-center text-sm font-bold tracking-wide transition-colors whitespace-nowrap w-7 text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1"></span></div>
+                                        </th>
+                                        
+                                        <th scope="col" class="group p-4  text-left text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Scientific Name</span></div>
+                                        </th>
+                                        <th scope="col" class="group p-4  text-left text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Institution</span></div>
+                                        </th>
+                                        <th scope="col" class="group p-4  text-left text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Location & Date</span></div>
+                                        </th>
+                                       
+                                        <th scope="col" class="group p-4  text-left text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Details</span></div>
+                                        </th>
+                                        <th scope="col" class="group p-4  text-center text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-muted hover:text-main ">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Media</span></div>
+                                        </th>
+                                        <th scope="col" class="group p-4  text-left text-sm font-bold tracking-wide transition-colors whitespace-nowrap  text-brand is-active">
+                                            <div class="flex items-center gap-2"><span class="cursor-pointer flex-1">Idenitifers</span></div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="result-list-rows">
+                                    <tr data-testid="specimen-row" class="cursor-pointer border-b text-sm hover:bg-white">
+                                        <td class="px-1 p-4 whitespace-nowrap text-center w-7"> icn. </td>
+                                        <td class="px-6 py-[5.5px] text-[13px]">
+                                            00_00_000056
+                                        </td>
+                                        <td class="px-6 py-[5.5px] text-[13px] ">
+                                            <button type="button" class="quick-tooltip inline-flex items-center gap-1 rounded-sm text-[12px] font-normal hover:text-orange-500 focus:outline-none max-w-full" data-tooltip="Double-click to filter by Scientific Name">
+                                                <span class="inline-block truncate hover:underline decoration-2 decoration-orange-500/70 max-w-[320px] sm:max-w-[420px] lg:max-w-[520px]">Notocypraea angustata (Gmelin, 1791)</span></button>
+                                        </td>
+                                        <td class="px-6 py-[5.5px] text-[13px] ">
+                                            <button type="button" class="quick-tooltip inline-flex items-center gap-1 rounded-sm text-[12px] font-normal hover:text-orange-500 focus:outline-none max-w-full" data-tooltip="Double-click to filter by Institution">
+                                                <span class="inline-block truncate hover:underline decoration-2 decoration-orange-500/70 max-w-[140px]">
+                                                    NMNHG</span></button>
+                                        </td>
+                                        
+                                        <td class="px-6 py-[5.5px] text-[13px]">
+                                            Sensitive locality withheld
+                                        </td>
+                                        <td class="px-6 py-[5.5px] text-[13px]">
+                                            —
+                                        </td>
+                                        <td class="px-3 py-[5.5px] whitespace-nowrap">
+                                            icon set.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
-                        <div id="result-grid" class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
+                        <div id="result-grid" class="w-full p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
                         </div>
                     </div>
 
@@ -334,14 +403,14 @@
         <script src="js/libs/jquery-i18next.min.js"></script>
 
 
-        <script src="js/localData/localData.js?v=440"></script>
-        <script src="js/search/searchModule.js?v=440"></script>
-        <script src="js/filters/filtersModule.js?v=440"></script>
-        <script src="js/resultList/resultListModule.js?v=440"></script>
-        <script src="js/resultDetails/resultDetailsModule.js?v=440"></script>
+        <script src="js/localData/localData.js?v=441"></script>
+        <script src="js/search/searchModule.js?v=441"></script>
+        <script src="js/filters/filtersModule.js?v=441"></script>
+        <script src="js/resultList/resultListModule.js?v=441"></script>
+        <script src="js/resultDetails/resultDetailsModule.js?v=441"></script>
 
-        <script src="js/main.js?v=440"></script>
-        <script src="js/translations.js?v=440"></script>
+        <script src="js/main.js?v=441"></script>
+        <script src="js/translations.js?v=441"></script>
 
         <script>
             //send height changes to iframe

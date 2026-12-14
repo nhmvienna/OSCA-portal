@@ -79,6 +79,13 @@ $(document).ready(function () {
     filtersModule.init();
     resultDetailsModule.init();
 
+    //show results in grid per default
+    $('#result-list').hide();
+    $('#result-grid').hide();
+
+    $('#result-grid').show();
+
+
     // Attach a click event handler to the search source radio buttons
     $('input[name="search-source"]').on('click', function () {
         searchSourceSelectedValue = parseInt($('input[name="search-source"]:checked').val());
@@ -112,6 +119,19 @@ $(document).ready(function () {
     // Perform the initial search and display results
     searchModule.search(searchQuery, searchSourceSelectedValue);
 
+    $('#showResultList').on('click', function () {
+        $('#result-list').hide();
+        $('#result-grid').hide();
+
+        $('#result-list').show();
+    });
+
+    $('#showResultGrid').on('click', function () {
+        $('#result-list').hide();
+        $('#result-grid').hide();
+
+        $('#result-grid').show();
+    });
 
 
     // Load project statistics if the flag is set
